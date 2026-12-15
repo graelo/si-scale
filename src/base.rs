@@ -16,7 +16,8 @@ impl Base {
     /// provided value `x` in the self `Base`.
     ///
     /// The returned integer exponent is a multiple of 3 in order to match the
-    /// prefixes' exponents.
+    /// prefixes' exponents. Returns `0` for zero and non-finite inputs
+    /// (infinity and NaN).
     ///
     /// # Example
     ///
@@ -39,9 +40,9 @@ impl Base {
         let x: f64 = x.into();
         if x == 0.0 || !x.is_finite() {
             // Zero has no scale. Non-finite values have no meaningful
-            // exponent either; without this guard `log10(inf)` saturates
-            // the `as i32` cast to `i32::MAX` and the `* 3` below
-            // overflows (panicking in debug builds).
+            // exponent either. Without this guard, infinity saturates the
+            // `as i32` cast to `i32::MAX`, and `* 3` overflows (panicking
+            // when overflow checks are enabled). NaN casts to zero.
             return 0;
         }
         match self {

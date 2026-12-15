@@ -14,6 +14,10 @@ and this project adheres to
   `cargo::unused_dependencies`) locally, matching the CI default set via
   `actions-rust-lang/setup-rust-toolchain`'s `CARGO_BUILD_WARNINGS`
 
+### Fixed
+
+- Avoid overflow when computing the scale exponent for infinite values
+
 ## [0.3.1] - 2026-10-04
 
 ### Added
