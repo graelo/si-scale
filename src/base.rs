@@ -37,7 +37,11 @@ impl Base {
         F: Into<f64>,
     {
         let x: f64 = x.into();
-        if x == 0.0 {
+        if x == 0.0 || !x.is_finite() {
+            // Zero has no scale. Non-finite values have no meaningful
+            // exponent either; without this guard `log10(inf)` saturates
+            // the `as i32` cast to `i32::MAX` and the `* 3` below
+            // overflows (panicking in debug builds).
             return 0;
         }
         match self {
@@ -70,6 +74,14 @@ impl Base {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn exponent_of_non_finite_is_zero() {
+        for x in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert_eq!(0, Base::B1000.integral_exponent_for(x));
+            assert_eq!(0, Base::B1024.integral_exponent_for(x));
+        }
+    }
 
     #[test]
     fn exponent_of_zero_is_zero() {
