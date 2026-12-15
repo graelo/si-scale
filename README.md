@@ -382,6 +382,11 @@ assert_eq!(actual, expected);
 As you can see in the last example, values which scale are outside of the
 SI prefixes are represented using the closest SI prefix.
 
+Infinity and NaN have no meaningful scale, so `Value::new()` preserves the
+non-finite mantissa and uses `Prefix::Unit`. `Value::new_with()` also starts
+with exponent zero, but still respects its prefix constraint; for example, a
+custom constraint containing only `Prefix::Kilo` selects that prefix.
+
 #### Creating a `Value` with `Value::new_with()`
 
 The low-level
