@@ -362,6 +362,47 @@ mod tests {
     use super::*;
 
     #[test]
+    fn non_finite_values() {
+        for x in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            let cases = [
+                (Base::B1000, Constraint::None, Prefix::Unit),
+                (Base::B1024, Constraint::None, Prefix::Unit),
+                (
+                    Base::B1000,
+                    Constraint::Custom(vec![Prefix::Kilo]),
+                    Prefix::Kilo,
+                ),
+                (
+                    Base::B1024,
+                    Constraint::Custom(vec![Prefix::Kilo]),
+                    Prefix::Kilo,
+                ),
+            ];
+
+            for (base, constraint, expected_prefix) in cases {
+                let value = Value::new_with(x, base, constraint);
+                assert_eq!(value.prefix, expected_prefix);
+                if x.is_nan() {
+                    assert!(value.mantissa.is_nan());
+                } else {
+                    assert_eq!(value.mantissa, x);
+                }
+                let expected_mantissa = if x.is_nan() {
+                    "NaN".to_string()
+                } else {
+                    x.to_string()
+                };
+                let expected = if expected_prefix == Prefix::Unit {
+                    expected_mantissa
+                } else {
+                    format!("{} k", expected_mantissa)
+                };
+                assert_eq!(value.to_string(), expected);
+            }
+        }
+    }
+
+    #[test]
     fn out_of_scale_values() {
         let actual = Value::new(1e-28);
         let expected = Value {
