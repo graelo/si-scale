@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-15
+
 ### Added
 
 - Add `.cargo/config.toml` to deny cargo build warnings (e.g.
