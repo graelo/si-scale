@@ -119,6 +119,9 @@ impl FromStr for Prefix {
     /// let expected = Ok(Prefix::Yocto);
     /// assert_eq!(actual, expected);
     /// ```
+    ///
+    /// In the match cases below, the title-case names are non-canonical Rust-style aliases retained
+    /// for compatibility.
     fn from_str(s: &str) -> Result<Self> {
         match s {
             "Yocto" | "yocto" | "y" => Ok(Self::Yocto),
@@ -127,13 +130,11 @@ impl FromStr for Prefix {
             "Femto" | "femto" | "f" => Ok(Self::Femto),
             "Pico" | "pico" | "p" => Ok(Self::Pico),
             "Nano" | "nano" | "n" => Ok(Self::Nano),
-            // Both the micro sign (U+00B5) and the Greek small letter mu
-            // (U+03BC) are used for the micro prefix.
+            // Popular signs for micro: U+00B5 and U+03BC (Greek small letter mu).
             "Micro" | "micro" | "µ" | "μ" => Ok(Self::Micro),
             "Milli" | "milli" | "m" => Ok(Self::Milli),
-            // The unit prefix displays as the empty string, so it must
-            // parse back from it.
-            "Unit" | "unit" | "" => Ok(Self::Unit),
+            // Preserve the Display/FromStr round trip for Unit.
+            "" => Ok(Self::Unit),
             "Kilo" | "kilo" | "k" => Ok(Self::Kilo),
             "Mega" | "mega" | "M" => Ok(Self::Mega),
             "Giga" | "giga" | "G" => Ok(Self::Giga),
