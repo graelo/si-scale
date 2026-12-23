@@ -119,6 +119,9 @@ impl FromStr for Prefix {
     /// let expected = Ok(Prefix::Yocto);
     /// assert_eq!(actual, expected);
     /// ```
+    ///
+    /// In the match cases below, the title-case names are non-canonical Rust-style aliases retained
+    /// for compatibility.
     fn from_str(s: &str) -> Result<Self> {
         match s {
             "Yocto" | "yocto" | "y" => Ok(Self::Yocto),
@@ -127,8 +130,11 @@ impl FromStr for Prefix {
             "Femto" | "femto" | "f" => Ok(Self::Femto),
             "Pico" | "pico" | "p" => Ok(Self::Pico),
             "Nano" | "nano" | "n" => Ok(Self::Nano),
-            "Micro" | "micro" | "µ" => Ok(Self::Micro),
+            // Popular signs for micro: U+00B5 and U+03BC (Greek small letter mu).
+            "Micro" | "micro" | "µ" | "μ" => Ok(Self::Micro),
             "Milli" | "milli" | "m" => Ok(Self::Milli),
+            // Preserve the Display/FromStr round trip for Unit.
+            "" => Ok(Self::Unit),
             "Kilo" | "kilo" | "k" => Ok(Self::Kilo),
             "Mega" | "mega" | "M" => Ok(Self::Mega),
             "Giga" | "giga" | "G" => Ok(Self::Giga),
@@ -244,3 +250,40 @@ impl TryFrom<i32> for Prefix {
 // impl_try_from_num_for_siprefix!(isize);
 // impl_try_from_num_for_siprefix!(f32);
 // impl_try_from_num_for_siprefix!(f64);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prefix_display_round_trips_through_from_str() {
+        for prefix in [
+            Prefix::Yocto,
+            Prefix::Zepto,
+            Prefix::Atto,
+            Prefix::Femto,
+            Prefix::Pico,
+            Prefix::Nano,
+            Prefix::Micro,
+            Prefix::Milli,
+            Prefix::Unit,
+            Prefix::Kilo,
+            Prefix::Mega,
+            Prefix::Giga,
+            Prefix::Tera,
+            Prefix::Peta,
+            Prefix::Exa,
+            Prefix::Zetta,
+            Prefix::Yotta,
+        ] {
+            assert_eq!(Prefix::from_str(&prefix.to_string()), Ok(prefix));
+        }
+    }
+
+    #[test]
+    fn micro_accepts_greek_mu() {
+        // U+03BC GREEK SMALL LETTER MU, as distinct from U+00B5 MICRO SIGN.
+        assert_eq!(Prefix::from_str("\u{03bc}"), Ok(Prefix::Micro));
+        assert_eq!(Prefix::from_str("\u{00b5}"), Ok(Prefix::Micro));
+    }
+}
