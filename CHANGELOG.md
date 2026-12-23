@@ -8,6 +8,19 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-23
+
+### Fixed
+
+- Parse the empty prefix as `Prefix::Unit`, restoring the display/parse
+  round trip for all prefixes.
+- Accept Greek small letter mu (`μ`) as a micro prefix, alongside the
+  existing micro sign (`µ`).
+
+### CI
+
+- Update the CodeQL and taiki-e/install-action GitHub Actions.
+
 ## [0.3.2] - 2026-12-15
 
 ### Added
